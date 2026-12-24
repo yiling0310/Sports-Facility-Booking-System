@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Create User{% endblock %}
+{% block content %}
+{% include "admin_portal/_sidebar.html" %}
+
+<div class="mb-4">
+  <h1 class="h3 admin-page-title mb-1">Create User</h1>
+  <p class="admin-subtitle">Create a Student, Staff or Admin account.</p>
+</div>
+
+<div class="admin-panel p-4" style="max-width:820px">
+  <form method="post" autocomplete="off">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="{{ form.full_name.id_for_label }}">Full name</label>
+        {{ form.full_name }}
+        {% for error in form.full_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="{{ form.student_id.id_for_label }}">Student ID</label>
+        {{ form.student_id }}
+        <div class="form-text">Leave blank for Staff and Admin accounts.</div>
+        {% for error in form.student_id.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="{{ form.role.id_for_label }}">Role</label>
+        {{ form.role }}
+        {% for error in form.role.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="{{ form.password1.id_for_label }}">Password</label>
+        {{ form.password1 }}
+        {% for error in form.password1.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold" for="{{ form.password2.id_for_label }}">Confirm password</label>
+        {{ form.password2 }}
+        {% for error in form.password2.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-12">
+        <div class="form-check">
+          {{ form.is_active }}
+          <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Active account</label>
+        </div>
+      </div>
+    </div>
+    <hr class="my-4">
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-primary" type="submit">Create Account</button>
+      <a class="btn btn-outline-secondary" href="{% url 'admin_portal:users' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% include "admin_portal/_end.html" %}
+{% endblock %}

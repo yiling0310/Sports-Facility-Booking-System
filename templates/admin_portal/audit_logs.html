@@ -1,0 +1,145 @@
+
+{% extends "base.html" %}
+
+{% block title %}Audit Logs{% endblock %}
+
+{% block content %}
+{% include "admin_portal/_sidebar.html" %}
+
+<div class="mb-4">
+  <h1 class="h3 admin-page-title mb-1">Audit Logs</h1>
+  <p class="admin-subtitle mb-0">
+    View and monitor system activities.
+  </p>
+</div>
+
+<!-- Search and Filters -->
+<div class="admin-panel mb-4">
+  <div class="admin-panel-head">
+    <div>
+      <strong>Search & Filters</strong>
+      <div class="admin-subtitle">Find specific system activities</div>
+    </div>
+  </div>
+
+  <div class="p-3">
+    <form method="GET">
+      <div class="row g-3 align-items-end">
+
+        <div class="col-12 col-md-4">
+          <label for="search" class="form-label">Search</label>
+          <input
+            type="text"
+            id="search"
+            name="search"
+            value="{{ search }}"
+            class="form-control"
+            placeholder="Search user or description"
+          >
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label for="action" class="form-label">Action</label>
+          <select id="action" name="action" class="form-select">
+            <option value="">All Actions</option>
+            {% for item in actions %}
+              <option value="{{ item }}"
+                {% if selected_action == item %}selected{% endif %}>
+                {{ item }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label for="date" class="form-label">Date</label>
+          <input
+            type="date"
+            id="date"
+            name="date"
+            value="{{ selected_date }}"
+            class="form-control"
+          >
+        </div>
+
+        <div class="col-12 col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">
+            Filter
+          </button>
+          <a href="{% url 'admin_portal:audit_logs' %}"
+             class="btn btn-outline-secondary">
+            Reset
+          </a>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Audit Logs Table -->
+<div class="admin-panel">
+  <div class="admin-panel-head">
+    <div>
+      <strong>Activity Records</strong>
+      <div class="admin-subtitle">System activity history</div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Entity Type</th>
+          <th>Description</th>
+          <th>IP Address</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td class="text-nowrap">
+              {{ log.created_at|date:"d M Y, h:i A" }}
+            </td>
+
+            <td>
+              {% if log.user %}
+                <strong>{{ log.user.full_name }}</strong>
+                <small class="d-block text-muted">
+                  {{ log.user.email }}
+                </small>
+              {% else %}
+                System / Unknown
+              {% endif %}
+            </td>
+
+            <td>
+              <span class="badge text-bg-light border">
+                {{ log.action }}
+              </span>
+            </td>
+
+            <td>{{ log.entity_type }}</td>
+
+            <td>{{ log.description|default:"-" }}</td>
+
+            <td>{{ log.ip_address|default:"-" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              No audit logs found.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "admin_portal/_end.html" %}
+{% endblock %}

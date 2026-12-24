@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Manage Booking Slots{% endblock %}
+{% block content %}
+{% include "admin_portal/_sidebar.html" %}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+  <div><h1 class="h3 admin-page-title mb-1">Manage Booking Slots</h1><p class="admin-subtitle mb-0">Create and maintain available facility time slots.</p></div>
+  <a class="btn btn-primary" href="{% url 'admin_portal:slot_create' %}">＋ Add Booking Slot</a>
+</div>
+
+<form method="get" class="admin-panel p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search facility or location"></div>
+    <div class="col-md-4">
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        <option value="Available" {% if status_filter == 'Available' %}selected{% endif %}>Available</option>
+        <option value="Unavailable" {% if status_filter == 'Unavailable' %}selected{% endif %}>Unavailable</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2"><button class="btn btn-outline-primary flex-grow-1">Search</button><a class="btn btn-outline-secondary" href="{% url 'admin_portal:booking_slots' %}">Reset</a></div>
+  </div>
+</form>
+
+<div class="admin-panel">
+  <div class="admin-panel-head"><strong>Booking Slot Directory</strong><span class="badge text-bg-light">{{ slots|length }} records</span></div>
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead><tr><th>Slot ID</th><th>Facility</th><th>Sport</th><th>Date</th><th>Start</th><th>End</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for item in slots %}
+        <tr>
+          <td>#{{ item.slot_id }}</td><td class="fw-semibold">{{ item.facility.facility_name }}</td><td>{{ item.facility.sport.sport_name }}</td>
+          <td>{{ item.booking_date|date:"d M Y" }}</td><td>{{ item.start_time|time:"H:i" }}</td><td>{{ item.end_time|time:"H:i" }}</td>
+          <td><span class="badge {% if item.status == 'Available' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ item.status }}</span></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'admin_portal:slot_edit' item.pk %}">Edit</a>
+            <form class="d-inline" method="post" action="{% url 'admin_portal:slot_delete' item.pk %}" onsubmit="return confirm('Delete this slot? Deletion will be blocked if bookings are linked to it.');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-5">No booking slots found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="alert alert-info small mt-3">A booking slot linked to booking records cannot be deleted. Existing booking history is protected.</div>
+
+{% include "admin_portal/_end.html" %}
+{% endblock %}

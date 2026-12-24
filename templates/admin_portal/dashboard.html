@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+{% include "admin_portal/_sidebar.html" %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-3">
+  <div>
+    <h1 class="h3 admin-page-title mb-1">Dashboard Overview</h1>
+    <p class="admin-subtitle mb-0">Monitor users, facilities and booking activity.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'admin_portal:user_create' %}">＋ Create User</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <a class="stat-card stat-card-link" href="{% url 'admin_portal:users' %}">
+      <div class="d-flex justify-content-between"><span class="stat-label">Total Users</span><span class="stat-icon">♙</span></div>
+      <div class="stat-value">{{ user_count }}</div><small class="text-muted">{{ student_count }} students · {{ staff_count }} staff</small>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a class="stat-card stat-card-link" href="{% url 'admin_portal:sports' %}">
+      <div class="d-flex justify-content-between"><span class="stat-label">Sports</span><span class="stat-icon">⚽</span></div>
+      <div class="stat-value">{{ sport_count }}</div><small class="text-primary">Manage sports <span class="card-arrow">→</span></small>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a class="stat-card stat-card-link" href="{% url 'admin_portal:facilities' %}">
+      <div class="d-flex justify-content-between"><span class="stat-label">Facilities</span><span class="stat-icon">▤</span></div>
+      <div class="stat-value">{{ facility_count }}</div><small class="text-primary">Manage facilities <span class="card-arrow">→</span></small>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a class="stat-card stat-card-link" href="{% url 'admin_portal:booking_slots' %}">
+      <div class="d-flex justify-content-between"><span class="stat-label">Booking Slots</span><span class="stat-icon">▦</span></div>
+      <div class="stat-value">{{ slot_count }}</div><small class="text-primary">Manage slots <span class="card-arrow">→</span></small>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a class="stat-card stat-card-link" href="{% url 'admin_portal:bookings' %}">
+      <div class="d-flex justify-content-between"><span class="stat-label">Total Bookings</span><span class="stat-icon">▣</span></div>
+      <div class="stat-value">{{ booking_count }}</div><small class="text-primary">View bookings <span class="card-arrow">→</span></small>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a class="stat-card stat-card-link" href="{% url 'admin_portal:bookings' %}?status=Pending">
+      <div class="d-flex justify-content-between"><span class="stat-label">Pending Bookings</span><span class="stat-icon">◷</span></div>
+      <div class="stat-value">{{ pending_booking_count }}</div><small class="text-muted">Awaiting Staff review · View records →</small>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a class="stat-card stat-card-link" href="{% url 'admin_portal:users' %}?role=Staff">
+      <div class="d-flex justify-content-between"><span class="stat-label">Staff Accounts</span><span class="stat-icon">♧</span></div>
+      <div class="stat-value">{{ staff_count }}</div><small class="text-primary">Manage Staff <span class="card-arrow">→</span></small>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a class="stat-card stat-card-link" href="{% url 'admin_portal:users' %}?role=Admin">
+      <div class="d-flex justify-content-between"><span class="stat-label">Admin Accounts</span><span class="stat-icon">◆</span></div>
+      <div class="stat-value">{{ admin_count }}</div><small class="text-primary">Manage Admins <span class="card-arrow">→</span></small>
+    </a>
+  </div>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-panel-head">
+    <div><strong>Recent Bookings</strong><div class="admin-subtitle">Latest booking records · view only</div></div>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'admin_portal:bookings' %}">View all →</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead><tr><th>Booking</th><th>Student</th><th>Facility</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for item in recent_bookings %}
+        <tr>
+          <td>#{{ item.booking_id }}</td>
+          <td>{{ item.user.full_name }}</td>
+          <td>{{ item.slot.facility.facility_name }}</td>
+          <td>{{ item.slot.booking_date|date:"d M Y" }}</td>
+          <td><span class="badge {% if item.booking_status == 'Approved' %}text-bg-success{% elif item.booking_status == 'Rejected' %}text-bg-danger{% elif item.booking_status == 'Pending' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ item.booking_status }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No booking records yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<div class="admin-panel mt-4">
+  <div class="admin-panel-head">
+    <div>
+      <strong>Recent Audit Logs</strong>
+      <div class="admin-subtitle">Latest system activities</div>
+    </div>
+    <a class="btn btn-sm btn-outline-primary"
+       href="{% url 'admin_portal:audit_logs' %}">
+      View all →
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Entity Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent_logs %}
+          <tr>
+            <td class="text-nowrap">
+              {{ log.created_at|date:"d M Y, h:i A" }}
+            </td>
+            <td>
+              {% if log.user %}
+                <strong>{{ log.user.full_name }}</strong>
+                <small class="d-block text-muted">{{ log.user.email }}</small>
+              {% else %}
+                System / Unknown
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge text-bg-light border">
+                {{ log.action }}
+              </span>
+            </td>
+            <td>{{ log.entity_type }}</td>
+            <td>{{ log.description|default:"-" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">
+              No audit logs recorded yet.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+{% include "admin_portal/_end.html" %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h1 class="h3">Welcome, {{ request.user.full_name }}</h1>
+
+        <p>
+            Your account role is
+            <strong>{{ role_name|default:"Not assigned" }}</strong>.
+        </p>
+
+        <p class="text-muted mb-0">
+            Your {{ role_name }} dashboard will be provided by the relevant project team member.
+        </p>
+
+        <a href="{% url 'admin_portal:audit_logs' %}" class="btn btn-primary mt-3">
+            View Audit Logs
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}View Bookings{% endblock %}
+{% block content %}
+{% include "admin_portal/_sidebar.html" %}
+
+<div class="mb-4">
+  <h1 class="h3 admin-page-title mb-1">View Bookings</h1>
+  <p class="admin-subtitle mb-0">View booking records and their current status. Approval and rejection are handled by Staff.</p>
+</div>
+
+<form method="get" class="admin-panel p-3 mb-3">
+  <div class="row g-2">
+    <div class="col-lg-6"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search booking ID, student, email or facility"></div>
+    <div class="col-md-4 col-lg-3">
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        {% for value,label in status_choices %}
+          <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 col-lg-3 d-flex gap-2"><button class="btn btn-outline-primary flex-grow-1">Search</button><a class="btn btn-outline-secondary" href="{% url 'admin_portal:bookings' %}">Reset</a></div>
+  </div>
+</form>
+
+<div class="admin-panel">
+  <div class="admin-panel-head"><strong>Booking Records</strong><span class="badge text-bg-light">{{ bookings|length }} records</span></div>
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead><tr><th>Booking ID</th><th>Student</th><th>Facility</th><th>Booking Date</th><th>Time</th><th>Status</th><th>Created</th></tr></thead>
+      <tbody>
+      {% for item in bookings %}
+        <tr>
+          <td>#{{ item.booking_id }}</td>
+          <td class="fw-semibold">{{ item.user.full_name }}<small class="d-block text-muted fw-normal">{{ item.user.email }}</small></td>
+          <td>{{ item.slot.facility.facility_name }}</td>
+          <td>{{ item.slot.booking_date|date:"d M Y" }}</td>
+          <td>{{ item.slot.start_time|time:"H:i" }}–{{ item.slot.end_time|time:"H:i" }}</td>
+          <td><span class="badge {% if item.booking_status == 'Approved' %}text-bg-success{% elif item.booking_status == 'Rejected' %}text-bg-danger{% elif item.booking_status == 'Pending' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ item.booking_status }}</span></td>
+          <td>{{ item.created_at|date:"d M Y, H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-5">No booking records found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "admin_portal/_end.html" %}
+{% endblock %}

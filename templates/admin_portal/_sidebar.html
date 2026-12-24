@@ -1,0 +1,84 @@
+
+<div class="admin-shell" id="adminShell">
+
+  <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+
+    <!-- Main Menu -->
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+       href="{% url 'admin_portal:dashboard' %}"
+       title="Dashboard">
+      <span>▦</span>
+      <b>Dashboard</b>
+    </a>
+
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'users' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}"
+       href="{% url 'admin_portal:users' %}"
+       title="Manage Users">
+      <span>♙</span>
+      <b>Manage Users</b>
+    </a>
+
+    <a class="sidebar-link {% if 'sport' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'admin_portal:sports' %}"
+       title="Manage Sports">
+      <span>⚽</span>
+      <b>Manage Sports</b>
+    </a>
+
+    <a class="sidebar-link {% if 'facilit' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'admin_portal:facilities' %}"
+       title="Manage Facilities">
+      <span>▤</span>
+      <b>Manage Facilities</b>
+    </a>
+
+    <a class="sidebar-link {% if 'slot' in request.resolver_match.url_name %}active{% endif %}"
+       href="{% url 'admin_portal:booking_slots' %}"
+       title="Booking Slots">
+      <span>▦</span>
+      <b>Booking Slots</b>
+    </a>
+
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'bookings' %}active{% endif %}"
+       href="{% url 'admin_portal:bookings' %}"
+       title="View Bookings">
+      <span>▣</span>
+      <b>View Bookings</b>
+    </a>
+
+    <a class="sidebar-link {% if request.resolver_match.url_name == 'audit_logs' %}active{% endif %}"
+       href="{% url 'admin_portal:audit_logs' %}"
+       title="Audit Logs">
+      <span>◷</span>
+      <b>Audit Logs</b>
+    </a>
+
+    <!-- Administrator Information -->
+    <div class="sidebar-bottom">
+      <span class="admin-avatar">
+        {{ request.user.full_name|slice:':1'|upper }}
+      </span>
+
+      <span class="sidebar-user-text">
+        <strong>{{ request.user.full_name }}</strong>
+        <small>Administrator</small>
+      </span>
+    </div>
+
+  </aside>
+
+  <section class="admin-main">
+
+    {% if request.resolver_match.url_name != 'dashboard' %}
+      <div class="admin-page-nav">
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{% url 'admin_portal:dashboard' %}"
+           onclick="if (history.length > 1) { event.preventDefault(); history.back(); }">
+          ← Back
+        </a>
+      </div>
+    {% endif %}
+
+    <div class="admin-content">
