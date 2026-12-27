@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 from apps.accounts.models import Role, User
@@ -117,6 +118,13 @@ class AdminUserCreateForm(forms.ModelForm):
         cleaned = super().clean()
         if cleaned.get("password1") and cleaned.get("password2") and cleaned["password1"] != cleaned["password2"]:
             self.add_error("password2", "The passwords do not match.")
+        password = cleaned.get("password1")
+        if password:
+            candidate = User(email=cleaned.get("email") or "", full_name=cleaned.get("full_name") or "")
+            try:
+                validate_password(password, user=candidate)
+            except ValidationError as error:
+                self.add_error("password1", error)
         return cleaned
 
     def save(self, commit=True):

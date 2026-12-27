@@ -58,10 +58,16 @@ class AccountsTests(TestCase):
 
     def test_login_uses_email_and_writes_audit_log(self):
         response = self.client.post(reverse("accounts:login"), {
-            "username": "student@example.com", "password": "Strong-Test-Pass-123!",
+            "username": "student@example.com", "password": "Strong-Test-Pass-123!", "consent": "on",
         })
         self.assertRedirects(response, reverse("accounts:dashboard"))
         self.assertTrue(AuditLog.objects.filter(action="USER_LOGIN").exists())
+
+    def test_login_requires_consent(self):
+        self.client.post(reverse("accounts:login"), {
+            "username": "student@example.com", "password": "Strong-Test-Pass-123!",
+        })
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_home_redirects_to_login(self):
         response = self.client.get("/")

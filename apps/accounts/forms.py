@@ -56,3 +56,13 @@ class EmailAuthenticationForm(AuthenticationForm):
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password", "class": "form-control"}),
     )
+    consent = forms.BooleanField(
+        error_messages={"required": "Tick the privacy notice box to log in."},
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
+    def clean(self):
+        # Without consent the credentials are not processed at all.
+        if not self.cleaned_data.get("consent"):
+            return self.cleaned_data
+        return super().clean()

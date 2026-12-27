@@ -1,11 +1,21 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
+from apps.audit_logs.models import AuditLog
 from apps.audit_logs.utils import log_action
 from .forms import EmailAuthenticationForm, RegistrationForm
+
+
+MAX_FAILED_LOGINS = 5
+LOCKOUT_WINDOW = timedelta(minutes=15)
 
 
 def register_view(request):
@@ -36,6 +46,8 @@ def register_view(request):
     return render(request, "accounts/register.html", {"form": form})
 
 
+@sensitive_post_parameters("password")
+@never_cache
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("accounts:dashboard")
@@ -50,6 +62,20 @@ def login_view(request):
 
     if selected_role not in allowed_roles:
         selected_role = "Student"
+
+    # Brute-force protection: lock an email after repeated failures.
+    failure_note = f"Failed login for {request.POST.get('username', '').strip().lower()[:100]}"
+    if request.method == "POST" and AuditLog.objects.filter(
+        action="LOGIN_FAILED", description=failure_note,
+        created_at__gte=timezone.now() - LOCKOUT_WINDOW,
+    ).count() >= MAX_FAILED_LOGINS:
+        log_action(action="LOGIN_BLOCKED", entity_type="User",
+                   description=failure_note, request=request)
+        messages.error(request, "Too many failed attempts. Try again in 15 minutes.")
+        return render(request, "accounts/login.html", {
+            "form": EmailAuthenticationForm(request=request),
+            "selected_role": selected_role,
+        }, status=429)
 
     form = EmailAuthenticationForm(
         request=request,
@@ -71,7 +97,7 @@ def login_view(request):
 
             form.add_error(
                 None,
-                f"These credentials do not belong to the {selected_role} portal."
+                "Invalid email, password or portal."
             )
 
         else:
@@ -83,7 +109,7 @@ def login_view(request):
                 action="USER_LOGIN",
                 entity_type="User",
                 entity_id=user.user_id,
-                description="User logged in successfully.",
+                description="User logged in and accepted the privacy notice.",
                 request=request,
             )
 
@@ -93,6 +119,10 @@ def login_view(request):
             )
 
             return redirect("accounts:dashboard")
+
+    if request.method == "POST" and request.POST.get("consent"):
+        log_action(action="LOGIN_FAILED", entity_type="User",
+                   description=failure_note, request=request)
 
     return render(
         request,

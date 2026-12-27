@@ -1,238 +1,71 @@
 {% extends "base.html" %}
-
-{% block title %}
-  {% if selected_role == "Student" %}
-    Student Login
-  {% elif selected_role == "Staff" %}
-    Staff Login
-  {% elif selected_role == "Admin" %}
-    Admin Login
-  {% else %}
-    Login
-  {% endif %}
-{% endblock %}
-
+{% block title %}{{ selected_role }} login{% endblock %}
 {% block content %}
-
-<div class="row justify-content-center py-3">
-
-  <div class="col-md-7 col-lg-5">
-
-    <div class="card border-0 shadow-sm rounded-4">
-
-      <div class="card-body p-4 p-md-5">
-
-        <div class="text-center mb-4">
-
-          <div class="brand-mark mx-auto mb-3"
-               style="width:52px;height:52px;font-size:1rem">
-            SF
-          </div>
-
-          <h1 class="h3 mb-2">
-
-            {% if selected_role == "Student" %}
-              Student Login
-            {% elif selected_role == "Staff" %}
-              Staff Login
-            {% elif selected_role == "Admin" %}
-              Admin Login
-            {% else %}
-              Welcome Back
-            {% endif %}
-
-          </h1>
-
-          <p class="text-muted mb-0">
-            Sign in to your Sports Facility Booking account.
-          </p>
-
-        </div>
-
-        <!-- Portal Selection -->
-
-        <div class="mb-4">
-
-          <div class="small text-muted fw-semibold mb-2 text-center">
-            SELECT YOUR PORTAL
-          </div>
-
-          <div class="btn-group w-100"
-               role="group"
-               aria-label="Select portal">
-
-            <a
-              class="btn {% if selected_role == 'Student' %}btn-primary{% else %}btn-outline-primary{% endif %}"
-              href="{% url 'accounts:login' %}?role=Student">
-              Student
-            </a>
-
-            <a
-              class="btn {% if selected_role == 'Staff' %}btn-primary{% else %}btn-outline-primary{% endif %}"
-              href="{% url 'accounts:login' %}?role=Staff">
-              Staff
-            </a>
-
-            <a
-              class="btn {% if selected_role == 'Admin' %}btn-primary{% else %}btn-outline-primary{% endif %}"
-              href="{% url 'accounts:login' %}?role=Admin">
-              Admin
-            </a>
-
-          </div>
-
-        </div>
-
-        <!-- Login Form -->
-
-        <form method="post">
-
-          {% csrf_token %}
-
-          <input type="hidden" name="portal" value="{{ selected_role }}">
-
-          {% for field in form %}
-
-            <div class="mb-4">
-
-              <label class="form-label fw-semibold"
-                     for="{{ field.id_for_label }}">
-                {{ field.label }}
-              </label>
-
-              {% if field.name == "password" %}
-
-                <div class="input-group">
-
-                  {{ field }}
-
-                  <button
-                    class="btn btn-outline-secondary password-toggle"
-                    type="button"
-                    data-password-toggle="{{ field.id_for_label }}"
-                    aria-label="Show password"
-                    title="Show password">
-
-                    <svg class="eye-icon"
-                         viewBox="0 0 24 24"
-                         aria-hidden="true">
-
-                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
-
-                      <circle cx="12" cy="12" r="3"/>
-
-                    </svg>
-
-                  </button>
-
-                </div>
-
-              {% else %}
-
-                {{ field }}
-
-              {% endif %}
-
-              {% for error in field.errors %}
-
-                <div class="text-danger small mt-1">
-                  {{ error }}
-                </div>
-
-              {% endfor %}
-
-            </div>
-
-          {% endfor %}
-
-          {% for error in form.non_field_errors %}
-
-            <div class="alert alert-danger">
-              {{ error }}
-            </div>
-
-          {% endfor %}
-
-          <button class="btn btn-primary btn-lg w-100" type="submit">
-            Login
-          </button>
-
-        </form>
-
-        <div class="d-flex flex-wrap justify-content-between gap-2 mt-4 small">
-
-          <a href="{% url 'accounts:register' %}">
-            Create student account
-          </a>
-
-          <a href="{% url 'accounts:password_reset' %}">
-            Forgot password?
-          </a>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>
-
-{% endblock %}
-
-
-{% block extra_js %}
-
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
-
-.password-toggle {
-  min-width: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.eye-icon {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
+.navbar>.container{max-width:none;padding-left:1.5rem;padding-right:1.5rem}
+body.bg-light{background:#f3f6f2!important;font-family:Barlow,system-ui,sans-serif}
+.navbar.bg-dark{background:#0f3d32!important;border-bottom:3px solid #c8f169}
+.brand-mark{background:#c8f169;color:#0f3d32}
+.login-box{display:grid;grid-template-columns:1fr 1fr;max-width:900px;margin:24px auto;background:#fff;border:1px solid #dfe6e1;border-radius:12px;overflow:hidden}
+.court{background:#0f3d32;color:#fff;padding:36px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.court h2{font:700 2.6rem/1.05 'Barlow Condensed',sans-serif;margin:0}
+.court-lines{height:170px;border:3px solid #c8f169;position:relative}
+.court-lines:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid #c8f169}
+.court-lines:after{content:"";position:absolute;left:calc(50% - 33px);top:49px;width:66px;height:66px;border:3px solid #c8f169;border-radius:50%}
+.login-form{padding:36px}
+.login-form h1{font:700 2rem 'Barlow Condensed',sans-serif;color:#0f3d32}
+.portals{display:flex;gap:4px;background:#eaf0eb;padding:4px;border-radius:9px;margin:16px 0 20px}
+.portals a{flex:1;text-align:center;padding:8px;border-radius:6px;text-decoration:none;color:#14201c;font-weight:500}
+.portals a[aria-current]{background:#0f3d32;color:#fff}
+.login-form .btn-primary{background:#0f3d32;border-color:#0f3d32}
+.login-form a{color:#0f3d32}
+@media(max-width:700px){.login-box{grid-template-columns:1fr}.court{display:none}.login-form{padding:24px}}
 </style>
-
+<div class="login-box">
+  <div class="court">
+    <h2>Book your court at the university</h2>
+    <div class="court-lines" aria-hidden="true"></div>
+    <p class="mb-0">Badminton, basketball, futsal and volleyball.</p>
+  </div>
+  <div class="login-form">
+    <h1>{{ selected_role }} login</h1>
+    <nav class="portals" aria-label="Select portal">
+      <a href="?role=Student" {% if selected_role == 'Student' %}aria-current="page"{% endif %}>Student</a>
+      <a href="?role=Staff" {% if selected_role == 'Staff' %}aria-current="page"{% endif %}>Staff</a>
+      <a href="?role=Admin" {% if selected_role == 'Admin' %}aria-current="page"{% endif %}>Admin</a>
+    </nav>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="portal" value="{{ selected_role }}">
+      {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+      <label class="form-label" for="{{ form.username.id_for_label }}">Email address</label>
+      <div class="mb-3">{{ form.username }}{{ form.username.errors }}</div>
+      <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+      <div class="input-group mb-1">{{ form.password }}<button class="btn btn-outline-secondary" type="button" id="toggle">Show</button></div>
+      {{ form.password.errors }}
+      <div class="form-check mt-3 small">
+        {{ form.consent }}
+        <label class="form-check-label" for="{{ form.consent.id_for_label }}">I agree that my login activity and IP address are recorded for security, as personal data under the PDPA 2010.</label>
+      </div>
+      {{ form.consent.errors }}
+      <button class="btn btn-primary w-100 mt-3" type="submit">Log in</button>
+    </form>
+    <div class="d-flex justify-content-between flex-wrap gap-2 mt-3 small">
+      {% if selected_role == 'Student' %}<a href="{% url 'accounts:register' %}">Create student account</a>{% endif %}
+      <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+    </div>
+    <p class="small text-muted mt-4 mb-0">5 failed attempts lock login for 15 minutes.</p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
 <script>
-
-document.querySelectorAll("[data-password-toggle]").forEach(function(button) {
-
-  button.addEventListener("click", function() {
-
-    const input = document.getElementById(button.dataset.passwordToggle);
-
-    if (!input) return;
-
-    const show = input.type === "password";
-
-    input.type = show ? "text" : "password";
-
-    button.innerHTML = show
-
-      ? '<svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>'
-
-      : '<svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
-
-    button.setAttribute("aria-label", show ? "Hide password" : "Show password");
-
-    button.setAttribute("title", show ? "Hide password" : "Show password");
-
-  });
-
+const toggle = document.getElementById("toggle");
+toggle.addEventListener("click", () => {
+  const input = document.getElementById("{{ form.password.id_for_label }}");
+  input.type = input.type === "password" ? "text" : "password";
+  toggle.textContent = input.type === "password" ? "Show" : "Hide";
 });
-
 </script>
-
 {% endblock %}
