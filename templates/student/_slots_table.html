@@ -1,0 +1,10 @@
+<div class="table-responsive"><table class="table admin-table">
+  <thead><tr><th>Sport</th><th>Facility</th><th>Location</th><th>Capacity</th><th>Date</th><th>Time</th><th class="text-end">Action</th></tr></thead>
+  <tbody>
+  {% for slot in rows %}
+    <tr><td>{{ slot.facility.sport.sport_name }}</td><td>{{ slot.facility.facility_name }}</td><td>{{ slot.facility.location }}</td>
+      <td>{{ slot.facility.capacity }} players</td><td>{{ slot.booking_date|date:"d M Y" }}</td>
+      <td>{{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}</td>
+      <td class="text-end"><form method="post" action="{% url 'student:book_slot' slot.slot_id %}">{% csrf_token %}<button class="btn btn-primary btn-sm">Book</button></form></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No available slots found.</td></tr>{% endfor %}
+  </tbody></table></div>

@@ -70,6 +70,9 @@ class Command(BaseCommand):
                             start_time=time(start), defaults={"end_time": time(end)})
                         added += created
         booked = add_bookings()
+        # Booked slots must not show as free to students.
+        BookingSlot.objects.filter(
+            bookings__booking_status__in=["Pending", "Approved"]).update(status="Unavailable")
         log_action(action="SAMPLE_DATA_LOADED", entity_type="Booking_Slot",
                    description=f"Sample data command added {added} slots and {booked} bookings.")
         self.stdout.write(self.style.SUCCESS(f"Done. Added {added} time slots and {booked} bookings."))

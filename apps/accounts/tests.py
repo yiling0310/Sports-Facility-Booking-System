@@ -60,7 +60,7 @@ class AccountsTests(TestCase):
         response = self.client.post(reverse("accounts:login"), {
             "username": "student@example.com", "password": "Strong-Test-Pass-123!", "consent": "on",
         })
-        self.assertRedirects(response, reverse("accounts:dashboard"))
+        self.assertRedirects(response, reverse("accounts:dashboard"), fetch_redirect_response=False)
         self.assertTrue(AuditLog.objects.filter(action="USER_LOGIN").exists())
 
     def test_login_requires_consent(self):

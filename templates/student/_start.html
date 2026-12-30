@@ -1,0 +1,12 @@
+{% load static %}
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<link href="{% static 'css/admin.css' %}" rel="stylesheet">
+<div class="admin-shell">
+  <nav class="admin-sidebar" aria-label="Student navigation">
+    {% with page_name=request.resolver_match.url_name %}
+    <a class="sidebar-link {% if page_name == 'dashboard' %}active{% endif %}" href="{% url 'student:dashboard' %}">Dashboard</a>
+    <a class="sidebar-link {% if page_name == 'slots' %}active{% endif %}" href="{% url 'student:slots' %}">Available slots</a>
+    <a class="sidebar-link {% if page_name == 'history' %}active{% endif %}" href="{% url 'student:history' %}">My bookings</a>
+    {% endwith %}
+  </nav>
+  <section class="admin-main"><div class="admin-content" style="max-width:none">

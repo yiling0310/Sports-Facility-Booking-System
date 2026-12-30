@@ -1,5 +1,8 @@
+from datetime import date
+
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -7,52 +10,74 @@ from django.views.decorators.http import require_POST
 from apps.accounts.permissions import student_required
 from apps.bookings.models import Booking, BookingSlot
 from apps.bookings.services import cancel_student_booking, create_student_booking
-from apps.sports.models import Facility, Sport
+from apps.sports.models import Sport
+
+
+def open_slots():
+    now = timezone.localtime()
+    return (
+        BookingSlot.objects
+        .select_related("facility", "facility__sport")
+        .filter(status="Available", facility__status="Available", booking_date__gte=now.date())
+        .exclude(booking_date=now.date(), start_time__lte=now.time())
+        .order_by("booking_date", "start_time", "facility__facility_name")
+    )
+
+
+def own_bookings(user):
+    return (
+        Booking.objects
+        .select_related("slot", "slot__facility", "slot__facility__sport")
+        .filter(user=user)
+        .order_by("-created_at")
+    )
 
 
 @student_required
 def dashboard_view(request):
+    slots = open_slots()
+    bookings = own_bookings(request.user)
+    return render(request, "student/dashboard.html", {
+        "slots": slots[:5],
+        "slot_count": slots.count(),
+        "bookings": bookings[:5],
+        "booking_count": bookings.count(),
+        "pending_count": bookings.filter(booking_status="Pending").count(),
+        "approved_count": bookings.filter(booking_status="Approved").count(),
+    })
+
+
+@student_required
+def slots_view(request):
     selected_sport = request.GET.get("sport", "").strip()
     selected_date = request.GET.get("date", "").strip()
+    slots = open_slots()
 
-    sports = Sport.objects.all().order_by("sport_name")
-    facilities = Facility.objects.select_related("sport").filter(status="Available").order_by("sport__sport_name", "facility_name")
-
-    slots = (
-        BookingSlot.objects
-        .select_related("facility", "facility__sport")
-        .filter(
-            status="Available",
-            facility__status="Available",
-            booking_date__gte=timezone.localdate(),
-        )
-        .order_by("booking_date", "start_time")
-    )
-
-    # Parameterized ORM filtering (safe from SQL injection)
+    # ORM filtering is parameterized (safe from SQL injection).
     if selected_sport.isdigit():
         slots = slots.filter(facility__sport_id=int(selected_sport))
-        facilities = facilities.filter(sport_id=int(selected_sport))
 
-    if selected_date:
-        slots = slots.filter(booking_date=selected_date)
+    # Ignore a malformed date instead of crashing.
+    try:
+        slots = slots.filter(booking_date=date.fromisoformat(selected_date))
+    except ValueError:
+        selected_date = ""
 
-    my_bookings = (
-        Booking.objects
-        .select_related("slot", "slot__facility", "slot__facility__sport")
-        .filter(user=request.user)
-        .order_by("-created_at")
-    )
-
-    context = {
-        "sports": sports,
-        "facilities": facilities,
-        "slots": slots,
-        "my_bookings": my_bookings,
+    query = request.GET.copy()
+    query.pop("page", None)
+    return render(request, "student/slots.html", {
+        "page": Paginator(slots, 15).get_page(request.GET.get("page")),
+        "sports": Sport.objects.order_by("sport_name"),
         "selected_sport": selected_sport,
         "selected_date": selected_date,
-    }
-    return render(request, "student/dashboard.html", context)
+        "query": query.urlencode(),
+    })
+
+
+@student_required
+def history_view(request):
+    page = Paginator(own_bookings(request.user), 15).get_page(request.GET.get("page"))
+    return render(request, "student/history.html", {"page": page})
 
 
 @student_required

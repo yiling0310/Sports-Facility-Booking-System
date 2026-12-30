@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Available slots{% endblock %}
+{% block content %}
+{% include "student/_start.html" %}
+<h1 class="admin-page-title">Available slots</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><select name="sport" class="form-select" aria-label="Sport"><option value="">All sports</option>
+    {% for sport in sports %}<option value="{{ sport.sport_id }}" {% if selected_sport == sport.sport_id|stringformat:"s" %}selected{% endif %}>{{ sport.sport_name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><input type="date" name="date" value="{{ selected_date }}" class="form-control" aria-label="Date"></div>
+  <div class="col-auto"><button class="btn btn-primary">Search</button> <a class="btn btn-outline-secondary" href="{% url 'student:slots' %}">Reset</a></div>
+</form>
+<div class="admin-panel mb-3">
+  <div class="admin-panel-head"><div><strong>{{ page.paginator.count }} open slots</strong><div class="admin-subtitle">15 per page</div></div></div>
+  {% include "student/_slots_table.html" with rows=page %}{% include "student/_pager.html" %}
+</div>
+{% include "student/_end.html" %}
+{% endblock %}

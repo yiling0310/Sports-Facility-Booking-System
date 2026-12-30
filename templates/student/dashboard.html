@@ -1,150 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Student Portal - Sports Facility Booking{% endblock %}
-
+{% block title %}Student Dashboard{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <div>
-    <h2 class="h4 mb-1">Student Booking Dashboard</h2>
-    <p class="text-muted small mb-0">
-      Welcome, <strong>{{ request.user.full_name }}</strong>
-      {% if request.user.student_id %}({{ request.user.student_id }}){% endif %}
-    </p>
-  </div>
+{% include "student/_start.html" %}
+<h1 class="admin-page-title mb-0">Dashboard</h1>
+<p class="admin-subtitle">Welcome, {{ request.user.full_name }}{% if request.user.student_id %} ({{ request.user.student_id }}){% endif %}</p>
+<div class="court-board mb-3">
+  <a class="court-cell" href="{% url 'student:slots' %}"><b>{{ slot_count }}</b>Available slots</a>
+  <a class="court-cell" href="{% url 'student:history' %}"><b>{{ booking_count }}</b>My bookings</a>
+  <a class="court-cell" href="{% url 'student:history' %}"><b>{{ pending_count }}</b>Pending</a>
+  <a class="court-cell" href="{% url 'student:history' %}"><b>{{ approved_count }}</b>Approved</a>
 </div>
-
-<!-- Filter Bar -->
-<div class="card shadow-sm mb-4">
-  <div class="card-body">
-    <form method="get" class="row g-3 align-items-end">
-      <div class="col-md-4">
-        <label for="sport" class="form-label fw-semibold">Filter by Sport</label>
-        <select name="sport" id="sport" class="form-select">
-          <option value="">All Sports (Badminton, Basketball, Futsal, Volleyball)</option>
-          {% for sport in sports %}
-            <option value="{{ sport.sport_id }}" {% if selected_sport == sport.sport_id|stringformat:"s" %}selected{% endif %}>
-              {{ sport.sport_name }}
-            </option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="col-md-4">
-        <label for="date" class="form-label fw-semibold">Filter by Date</label>
-        <input type="date" name="date" id="date" value="{{ selected_date }}" class="form-control">
-      </div>
-      <div class="col-md-4 d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Search Slots</button>
-        <a href="{% url 'student:dashboard' %}" class="btn btn-outline-secondary">Reset</a>
-      </div>
-    </form>
-  </div>
+<div class="admin-panel mb-3">
+  <div class="admin-panel-head"><div><strong>Available time slots</strong><div class="admin-subtitle">Next 5 open slots</div></div><a class="btn btn-outline-primary btn-sm" href="{% url 'student:slots' %}">View all →</a></div>
+  {% include "student/_slots_table.html" with rows=slots %}
 </div>
-
-<!-- Available Time Slots -->
-<div class="card shadow-sm mb-4">
-  <div class="card-header bg-white fw-bold">
-    Available Facility Time Slots
-  </div>
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
-        <tr>
-          <th>Sport</th>
-          <th>Facility</th>
-          <th>Location</th>
-          <th>Capacity</th>
-          <th>Date</th>
-          <th>Time</th>
-          <th class="text-end">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for slot in slots %}
-          <tr>
-            <td><span class="badge bg-primary">{{ slot.facility.sport.sport_name }}</span></td>
-            <td class="fw-semibold">{{ slot.facility.facility_name }}</td>
-            <td>{{ slot.facility.location }}</td>
-            <td>{{ slot.facility.capacity }} players</td>
-            <td>{{ slot.booking_date }}</td>
-            <td>{{ slot.start_time|time:"H:i" }} – {{ slot.end_time|time:"H:i" }}</td>
-            <td class="text-end">
-              <form method="post" action="{% url 'student:book_slot' slot.slot_id %}" class="d-inline">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-success btn-sm">Book Slot</button>
-              </form>
-            </td>
-          </tr>
-        {% empty %}
-          <tr>
-            <td colspan="7" class="text-center text-muted py-4">
-              No available slots found for the selected filter.
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+<div class="admin-panel mb-3">
+  <div class="admin-panel-head"><div><strong>My recent bookings</strong><div class="admin-subtitle">Latest 5 bookings</div></div><a class="btn btn-outline-primary btn-sm" href="{% url 'student:history' %}">View all →</a></div>
+  {% include "student/_bookings_table.html" with rows=bookings %}
 </div>
-
-<!-- My Booking History -->
-<div class="card shadow-sm">
-  <div class="card-header bg-white fw-bold">
-    My Booking History
-  </div>
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
-        <tr>
-          <th>Booking ID</th>
-          <th>Sport &amp; Facility</th>
-          <th>Date</th>
-          <th>Time</th>
-          <th>Status</th>
-          <th>Requested At</th>
-          <th class="text-end">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for booking in my_bookings %}
-          <tr>
-            <td>#{{ booking.booking_id }}</td>
-            <td>
-              <strong>{{ booking.slot.facility.facility_name }}</strong>
-              <span class="text-muted small">({{ booking.slot.facility.sport.sport_name }})</span>
-            </td>
-            <td>{{ booking.slot.booking_date }}</td>
-            <td>{{ booking.slot.start_time|time:"H:i" }} – {{ booking.slot.end_time|time:"H:i" }}</td>
-            <td>
-              {% if booking.booking_status == "Approved" %}
-                <span class="badge bg-success">Approved</span>
-              {% elif booking.booking_status == "Pending" %}
-                <span class="badge bg-warning text-dark">Pending</span>
-              {% elif booking.booking_status == "Rejected" %}
-                <span class="badge bg-danger">Rejected</span>
-              {% else %}
-                <span class="badge bg-secondary">Cancelled</span>
-              {% endif %}
-            </td>
-            <td class="small text-muted">{{ booking.created_at|date:"Y-m-d H:i" }}</td>
-            <td class="text-end">
-              {% if booking.booking_status == "Pending" or booking.booking_status == "Approved" %}
-                <form method="post" action="{% url 'student:cancel_booking' booking.booking_id %}" class="d-inline">
-                  {% csrf_token %}
-                  <button type="submit" class="btn btn-outline-danger btn-sm">Cancel Booking</button>
-                </form>
-              {% else %}
-                <span class="text-muted small">—</span>
-              {% endif %}
-            </td>
-          </tr>
-        {% empty %}
-          <tr>
-            <td colspan="7" class="text-center text-muted py-4">
-              You have not made any facility bookings yet.
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+{% include "student/_end.html" %}
 {% endblock %}

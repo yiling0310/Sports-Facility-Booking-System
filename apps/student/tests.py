@@ -81,3 +81,30 @@ class StudentPortalSecurityTests(TestCase):
         self.client.force_login(self.student_a)
         response = self.client.get(reverse("student:dashboard"), {"sport": "1 OR 1=1 --"})
         self.assertEqual(response.status_code, 200)
+
+    def test_blocked_cancel_is_still_logged(self):
+        booking = Booking.objects.create(user=self.student_a, slot=self.slot)
+        self.client.force_login(self.student_b)
+        self.client.post(reverse("student:cancel_booking", args=[booking.booking_id]))
+        self.assertTrue(AuditLog.objects.filter(action="IDOR_CANCEL_BLOCKED").exists())
+
+    def test_bad_date_filter_does_not_crash(self):
+        self.client.force_login(self.student_a)
+        response = self.client.get(reverse("student:dashboard"), {"date": "abc"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_past_slot_cannot_be_booked_or_cancelled(self):
+        self.slot.booking_date = date.today() - timedelta(days=1)
+        self.slot.save()
+        self.client.force_login(self.student_a)
+        self.client.post(reverse("student:book_slot", args=[self.slot.slot_id]))
+        self.assertFalse(Booking.objects.exists())
+        booking = Booking.objects.create(user=self.student_a, slot=self.slot)
+        self.client.post(reverse("student:cancel_booking", args=[booking.booking_id]))
+        booking.refresh_from_db()
+        self.assertEqual(booking.booking_status, "Pending")
+
+    def test_dashboard_and_view_all_pages_load(self):
+        self.client.force_login(self.student_a)
+        for name in ("dashboard", "slots", "history"):
+            self.assertEqual(self.client.get(reverse(f"student:{name}")).status_code, 200)

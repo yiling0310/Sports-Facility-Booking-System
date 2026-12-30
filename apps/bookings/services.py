@@ -6,6 +6,11 @@ from apps.audit_logs.utils import log_action
 from apps.bookings.models import Booking, BookingSlot
 
 
+def has_started(slot):
+    now = timezone.localtime()
+    return (slot.booking_date, slot.start_time) <= (now.date(), now.time())
+
+
 @transaction.atomic
 def create_student_booking(*, user, slot_id, request=None):
     # Lock the slot row in MySQL so two students cannot book it at the exact same second
@@ -23,7 +28,7 @@ def create_student_booking(*, user, slot_id, request=None):
     if slot.status != "Available" or slot.facility.status != "Available":
         raise ValidationError("This facility or time slot is currently unavailable.")
 
-    if slot.booking_date < timezone.localdate():
+    if has_started(slot):
         raise ValidationError("You cannot book a time slot in the past.")
 
     # Block double bookings if an active Pending or Approved booking already exists for this slot
@@ -69,7 +74,6 @@ def create_student_booking(*, user, slot_id, request=None):
     return booking
 
 
-@transaction.atomic
 def cancel_student_booking(*, user, booking_id, request=None):
     # Check ownership BEFORE starting the atomic transaction so failed audit logs are never rolled back
     booking_check = Booking.objects.filter(booking_id=booking_id).first()
@@ -97,6 +101,9 @@ def cancel_student_booking(*, user, booking_id, request=None):
 
         if booking.booking_status not in ["Pending", "Approved"]:
             raise ValidationError("Only Pending or Approved bookings can be cancelled.")
+
+        if has_started(booking.slot):
+            raise ValidationError("A booking that has already started cannot be cancelled.")
 
         booking.booking_status = "Cancelled"
         booking.cancelled_at = timezone.now()

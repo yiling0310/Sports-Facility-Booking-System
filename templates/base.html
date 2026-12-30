@@ -69,7 +69,7 @@
 <body class="bg-light">
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-  {% if request.resolver_match.namespace == "admin_portal" %}
+  {% if request.resolver_match.namespace == "admin_portal" or request.resolver_match.namespace == "student" %}
     <div class="admin-navbar-inner">
   {% else %}
     <div class="container">
@@ -115,7 +115,7 @@
   </div>
 </nav>
 
-{% if request.resolver_match.namespace == "admin_portal" %}
+{% if request.resolver_match.namespace == "admin_portal" or request.resolver_match.namespace == "student" %}
 <main class="admin-portal-main">
 {% else %}
 <main class="container py-4">

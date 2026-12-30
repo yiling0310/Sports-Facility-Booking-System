@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+{% include "student/_start.html" %}
+<h1 class="admin-page-title">My bookings</h1>
+<div class="admin-panel mb-3">
+  <div class="admin-panel-head"><div><strong>Booking history</strong><div class="admin-subtitle">{{ page.paginator.count }} record(s)</div></div></div>
+  {% include "student/_bookings_table.html" with rows=page %}{% include "student/_pager.html" %}
+</div>
+{% include "student/_end.html" %}
+{% endblock %}

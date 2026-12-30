@@ -1,0 +1,11 @@
+<div class="table-responsive"><table class="table admin-table">
+  <thead><tr><th>Booking</th><th>Facility</th><th>Date</th><th>Time</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+  <tbody>
+  {% for booking in rows %}
+    <tr><td>#{{ booking.booking_id }}</td><td>{{ booking.slot.facility.facility_name }}</td>
+      <td>{{ booking.slot.booking_date|date:"d M Y" }}</td>
+      <td>{{ booking.slot.start_time|time:"H:i" }} – {{ booking.slot.end_time|time:"H:i" }}</td>
+      <td><span class="badge {% if booking.booking_status == 'Approved' %}bg-success{% elif booking.booking_status == 'Pending' %}bg-warning text-dark{% elif booking.booking_status == 'Rejected' %}bg-danger{% else %}bg-secondary{% endif %}">{{ booking.booking_status }}</span></td>
+      <td class="text-end">{% if booking.booking_status == "Pending" or booking.booking_status == "Approved" %}<form method="post" action="{% url 'student:cancel_booking' booking.booking_id %}" onsubmit="return confirm('Cancel this booking?')">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Cancel</button></form>{% else %}—{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No bookings yet.</td></tr>{% endfor %}
+  </tbody></table></div>
