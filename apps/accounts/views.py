@@ -167,6 +167,8 @@ def dashboard_view(request):
 
     if role_name == "Admin":
         return redirect("admin_portal:dashboard")
+    if role_name == "Student":
+        return redirect("student:dashboard")
 
     # Student and Staff dashboards are implemented by their respective owners.
     return render(
