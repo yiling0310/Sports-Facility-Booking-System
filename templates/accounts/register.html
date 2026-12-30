@@ -1,210 +1,69 @@
 {% extends "base.html" %}
-
 {% block title %}Student Registration{% endblock %}
-
 {% block content %}
-
-<div class="row justify-content-center py-2">
-
-  <div class="col-md-8 col-lg-7">
-
-    <div class="card border-0 shadow-sm rounded-4">
-
-      <div class="card-body p-4 p-md-5">
-
-        <div class="mb-4">
-
-          <span class="badge text-bg-primary mb-2">
-            Student Portal
-          </span>
-
-          <h1 class="h3 mb-2">
-            Create Student Account
-          </h1>
-
-          <p class="text-muted mb-0">
-            Enter your details to register for the booking system.
-          </p>
-
-        </div>
-
-        <form method="post" novalidate>
-
-          {% csrf_token %}
-
-          {% for field in form %}
-
-            <div class="mb-3">
-
-              <label class="form-label fw-semibold"
-                     for="{{ field.id_for_label }}">
-                {{ field.label }}
-              </label>
-
-              {% if field.name == "password1" or field.name == "password2" %}
-
-                <div class="input-group">
-
-                  {{ field }}
-
-                  <button
-                    class="btn btn-outline-secondary password-toggle"
-                    type="button"
-                    data-password-toggle="{{ field.id_for_label }}"
-                    aria-label="Show password"
-                    title="Show password">
-
-                    <svg class="eye-icon"
-                         viewBox="0 0 24 24"
-                         aria-hidden="true">
-
-                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
-
-                      <circle cx="12" cy="12" r="3"/>
-
-                    </svg>
-
-                  </button>
-
-                </div>
-
-              {% else %}
-
-                {{ field }}
-
-              {% endif %}
-
-              {% for error in field.errors %}
-
-                <div class="text-danger small mt-1">
-                  {{ error }}
-                </div>
-
-              {% endfor %}
-
-              {% if field.help_text and field.name != "password1" %}
-
-                <div class="form-text">
-                  {{ field.help_text|safe }}
-                </div>
-
-              {% endif %}
-
-            </div>
-
-          {% endfor %}
-
-          <!-- Password Requirements -->
-
-          <div class="rounded-3 border bg-light p-3 mb-4">
-
-            <div class="fw-semibold mb-2">
-              Password requirements
-            </div>
-
-            <div class="small text-muted mb-2">
-              Your password is checked against these existing system rules:
-            </div>
-
-            <ul class="small mb-0 ps-3">
-
-              <li>Must contain at least 8 characters.</li>
-
-              <li>Must not be too similar to your personal information.</li>
-
-              <li>Must not be a commonly used password.</li>
-
-              <li>Must not consist entirely of numbers.</li>
-
-            </ul>
-
-            <div class="form-text mt-2">
-              Uppercase, lowercase, numbers and special characters are not separately required by the current settings.
-            </div>
-
-          </div>
-
-          {% for error in form.non_field_errors %}
-
-            <div class="alert alert-danger">
-              {{ error }}
-            </div>
-
-          {% endfor %}
-
-          <button class="btn btn-primary btn-lg w-100" type="submit">
-            Create Account
-          </button>
-
-        </form>
-
-        <p class="mt-4 mb-0 text-center">
-          Already registered?
-          <a href="{% url 'accounts:login' %}">Login</a>
-        </p>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>
-
-{% endblock %}
-
-
-{% block extra_js %}
-
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
-
-.password-toggle {
-  min-width: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.eye-icon {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
+.navbar>.container{max-width:none;padding-left:1.5rem;padding-right:1.5rem}
+body.bg-light{background:#f3f6f2!important;font-family:Barlow,system-ui,sans-serif}
+.navbar.bg-dark{background:#0f3d32!important;border-bottom:3px solid #c8f169}
+.brand-mark{background:#c8f169;color:#0f3d32}
+.login-box{display:grid;grid-template-columns:1fr 1fr;max-width:900px;margin:24px auto;background:#fff;border:1px solid #dfe6e1;border-radius:12px;overflow:hidden}
+.court{background:#0f3d32;color:#fff;padding:36px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.court h2{font:700 2.6rem/1.05 'Barlow Condensed',sans-serif;margin:0}
+.court-lines{height:170px;border:3px solid #c8f169;position:relative}
+.court-lines:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid #c8f169}
+.court-lines:after{content:"";position:absolute;left:calc(50% - 33px);top:49px;width:66px;height:66px;border:3px solid #c8f169;border-radius:50%}
+.login-form{padding:36px}
+.login-form h1{font:700 2rem 'Barlow Condensed',sans-serif;color:#0f3d32}
+.portals{display:flex;gap:4px;background:#eaf0eb;padding:4px;border-radius:9px;margin:16px 0 20px}
+.portals a{flex:1;text-align:center;padding:8px;border-radius:6px;text-decoration:none;color:#14201c;font-weight:500}
+.portals a[aria-current]{background:#0f3d32;color:#fff}
+.login-form .btn-primary{background:#0f3d32;border-color:#0f3d32}
+.login-form a{color:#0f3d32}
+@media(max-width:700px){.login-box{grid-template-columns:1fr}.court{display:none}.login-form{padding:24px}}
+.login-form{padding:24px 36px}.login-form .form-label{margin-bottom:2px}
+.input-group .btn{min-width:64px}
 </style>
-
+<div class="login-box">
+  <div class="court">
+    <h2>Join and book your court</h2>
+    <div class="court-lines" aria-hidden="true"></div>
+    <p class="mb-0">Student accounts only. Staff and Admin accounts are created by an Admin.</p>
+  </div>
+  <div class="login-form">
+    <h1>Create student account</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+      <div class="row g-2">
+      {% for field in form %}{% if field.name != "consent" %}
+        <div class="{% if field.name == 'full_name' %}col-12{% else %}col-sm-6{% endif %}">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.name == "password1" or field.name == "password2" %}
+            <div class="input-group">{{ field }}<button class="btn btn-outline-secondary" type="button" data-toggle="{{ field.id_for_label }}">Show</button></div>
+          {% else %}{{ field }}{% endif %}
+          {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}{% endfor %}
+      </div>
+      <p class="small text-muted my-2">Password: at least 10 characters, not common, not only numbers, and without your name, email or Student ID.</p>
+      <div class="form-check small">
+        {{ form.consent }}
+        <label class="form-check-label" for="{{ form.consent.id_for_label }}">I agree that my name, email, Student ID, booking records and IP address are collected to run facility bookings and keep the system secure (PDPA 2010).</label>
+      </div>
+      {% for error in form.consent.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      <button class="btn btn-primary w-100 mt-3" type="submit">Create account</button>
+    </form>
+    <p class="small mt-3 mb-0">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
 <script>
-
-document.querySelectorAll("[data-password-toggle]").forEach(function(button) {
-
-  button.addEventListener("click", function() {
-
-    const input = document.getElementById(button.dataset.passwordToggle);
-
-    if (!input) return;
-
-    const show = input.type === "password";
-
-    input.type = show ? "text" : "password";
-
-    button.innerHTML = show
-
-      ? '<svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>'
-
-      : '<svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
-
-    button.setAttribute("aria-label", show ? "Hide password" : "Show password");
-
-    button.setAttribute("title", show ? "Hide password" : "Show password");
-
-  });
-
-});
-
+document.querySelectorAll("[data-toggle]").forEach(button => button.addEventListener("click", () => {
+  const input = document.getElementById(button.dataset.toggle);
+  input.type = input.type === "password" ? "text" : "password";
+  button.textContent = input.type === "password" ? "Show" : "Hide";
+}));
 </script>
-
 {% endblock %}

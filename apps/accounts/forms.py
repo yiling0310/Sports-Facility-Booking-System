@@ -10,7 +10,14 @@ class RegistrationForm(UserCreationForm):
 
     full_name = forms.CharField(max_length=150, label="Full name")
     email = forms.EmailField(label="Email address")
-    student_id = forms.CharField(max_length=30, label="Student ID")
+    student_id = forms.RegexField(
+        r"^[A-Za-z0-9]{6,15}$", label="Student ID",
+        error_messages={"invalid": "Use 6 to 15 letters and numbers only."},
+    )
+    consent = forms.BooleanField(
+        error_messages={"required": "You must accept the privacy notice to register."},
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
 
     class Meta:
         model = User
@@ -18,13 +25,14 @@ class RegistrationForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.widget.attrs.setdefault("class", "form-control")
+        for name, field in self.fields.items():
+            if name != "consent":
+                field.widget.attrs.setdefault("class", "form-control")
         self.fields["password1"].label = "Password"
         self.fields["password2"].label = "Confirm password"
 
     def clean_email(self):
-        email = User.objects.normalize_email(self.cleaned_data["email"])
+        email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email__iexact=email).exists():
             raise ValidationError("An account with this email already exists.")
         return email
@@ -34,6 +42,14 @@ class RegistrationForm(UserCreationForm):
         if User.objects.filter(student_id__iexact=student_id).exists():
             raise ValidationError("An account with this Student ID already exists.")
         return student_id
+
+    def clean(self):
+        cleaned = super().clean()
+        password = (cleaned.get("password1") or "").lower()
+        personal = cleaned.get("full_name", "").lower().split() + [cleaned.get("student_id", "").lower()]
+        if any(len(part) >= 4 and part in password for part in personal):
+            self.add_error("password2", "Password must not contain your name or Student ID.")
+        return cleaned
 
     def save(self, commit=True):
         user = super().save(commit=False)

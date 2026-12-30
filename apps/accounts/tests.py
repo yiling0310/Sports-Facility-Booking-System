@@ -30,7 +30,7 @@ class AccountsTests(TestCase):
         response = self.client.post(reverse("accounts:register"), {
             "full_name": "New Student", "email": "new@example.com",
             "student_id": "STU002", "password1": "Safe-Password-123!",
-            "password2": "Safe-Password-123!",
+            "password2": "Safe-Password-123!", "consent": "on",
         })
         self.assertRedirects(response, reverse("accounts:login"))
         created = User.objects.get(email="new@example.com")
@@ -38,11 +38,19 @@ class AccountsTests(TestCase):
         self.assertTrue(created.check_password("Safe-Password-123!"))
         self.assertTrue(AuditLog.objects.filter(action="STUDENT_REGISTERED").exists())
 
+    def test_registration_requires_consent_and_safe_password(self):
+        data = {"full_name": "Weak Person", "email": "weak@example.com", "student_id": "STU009",
+                "password1": "Safe-Password-123!", "password2": "Safe-Password-123!"}
+        self.client.post(reverse("accounts:register"), data)
+        data.update(consent="on", password1="Weak-Person-123!", password2="Weak-Person-123!")
+        self.client.post(reverse("accounts:register"), data)
+        self.assertFalse(User.objects.filter(email="weak@example.com").exists())
+
     def test_duplicate_email_is_rejected(self):
         response = self.client.post(reverse("accounts:register"), {
             "full_name": "Another Student", "email": "student@example.com",
             "student_id": "STU002", "password1": "Safe-Password-123!",
-            "password2": "Safe-Password-123!",
+            "password2": "Safe-Password-123!", "consent": "on",
         })
         self.assertEqual(response.status_code, 200)
         self.assertEqual(User.objects.filter(email__iexact="student@example.com").count(), 1)
@@ -51,7 +59,7 @@ class AccountsTests(TestCase):
         response = self.client.post(reverse("accounts:register"), {
             "full_name": "Another Student", "email": "another@example.com",
             "student_id": "STU001", "password1": "Safe-Password-123!",
-            "password2": "Safe-Password-123!",
+            "password2": "Safe-Password-123!", "consent": "on",
         })
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(email="another@example.com").exists())

@@ -10,17 +10,30 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
 from apps.audit_logs.models import AuditLog
-from apps.audit_logs.utils import log_action
+from apps.audit_logs.utils import get_client_ip, log_action
 from .forms import EmailAuthenticationForm, RegistrationForm
 
 
 MAX_FAILED_LOGINS = 5
+MAX_REGISTRATIONS_PER_HOUR = 5
 LOCKOUT_WINDOW = timedelta(minutes=15)
 
 
+@sensitive_post_parameters("password1", "password2")
+@never_cache
 def register_view(request):
     if request.user.is_authenticated:
         return redirect("accounts:dashboard")
+
+    # Limit automated sign-ups from one address.
+    if request.method == "POST" and AuditLog.objects.filter(
+        action="STUDENT_REGISTERED", ip_address=get_client_ip(request),
+        created_at__gte=timezone.now() - timedelta(hours=1),
+    ).count() >= MAX_REGISTRATIONS_PER_HOUR:
+        log_action(action="REGISTRATION_BLOCKED", entity_type="User",
+                   description="Too many registrations from one address.", request=request)
+        messages.error(request, "Too many registrations. Try again later.")
+        return render(request, "accounts/register.html", {"form": RegistrationForm()}, status=429)
 
     form = RegistrationForm(request.POST or None)
 
@@ -32,7 +45,7 @@ def register_view(request):
             action="STUDENT_REGISTERED",
             entity_type="User",
             entity_id=user.user_id,
-            description="A student account was registered.",
+            description="A student account was registered and accepted the privacy notice.",
             request=request,
         )
 
