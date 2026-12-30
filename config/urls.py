@@ -5,4 +5,5 @@ urlpatterns = [
     path("", RedirectView.as_view(pattern_name="accounts:login", permanent=False), name="home"),
     path("accounts/", include("apps.accounts.urls")),
     path("admin-portal/", include("apps.admin_portal.urls")),
+    path("student/", include("apps.student.urls")),
 ]
